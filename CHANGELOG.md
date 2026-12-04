@@ -3,6 +3,16 @@
 All notable changes to `pr4w/laravel-social-tokens`. This project adheres to
 [Semantic Versioning](https://semver.org).
 
+## [3.9.3]
+
+### Removed
+- The info log "Long-lived token extended", written at every renewal of a
+  Meta, Instagram or Threads long-lived token. It recorded what Meta granted
+  while it was not known whether Meta extends a still-valid token; production
+  shows it does (60 days). A renewal that does not extend the token past its
+  lead time still logs a warning and fires `CredentialExpiringSoon`, and
+  `CredentialRenewed` fires on every renewal for an app that wants a trace.
+
 ## [3.9.2]
 
 ### Fixed

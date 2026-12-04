@@ -819,18 +819,6 @@ class SocialToken extends Model
 
         event(new CredentialRenewed($this));
 
-        $strategy = $this->renewalStrategyWith($connector);
-
-        if ($result->expiresAt !== null && $strategy === RenewalStrategy::ExtendLongLived) {
-            // Record what the provider granted: whether Meta really extends a
-            // still-valid long-lived token is not documented.
-            Log::info('[social-tokens] Long-lived token extended', [
-                'provider' => $this->provider,
-                'token_id' => $this->getKey(),
-                'expires_in' => (int) now()->diffInSeconds($result->expiresAt, false),
-            ]);
-        }
-
         if ($notExtended && $result->expiresAt !== null) {
             Log::warning('[social-tokens] Renewal did not extend the credential past its lead time', [
                 'provider' => $this->provider,
@@ -842,7 +830,7 @@ class SocialToken extends Model
             // Nothing renews a long-lived token that will not extend: the user
             // has to reconnect before it expires. Refresh-token providers will
             // still refresh at the expiry, so they get no warning.
-            if ($strategy === RenewalStrategy::ExtendLongLived) {
+            if ($this->renewalStrategyWith($connector) === RenewalStrategy::ExtendLongLived) {
                 event(new CredentialExpiringSoon($this, $result->expiresAt, 'Provider did not extend the token.'));
             }
         }
